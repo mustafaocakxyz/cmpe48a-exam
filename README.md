@@ -44,4 +44,6 @@ EXAM_MIX=read .venv/bin/locust -f locustfile.py --headless -u 50 -r 10 -t 5m --h
 
 `score-wait` in the Locust table is the time from the hand-in until the score file exists. The submit row is only how fast the API said received.
 
-The cloud deploy commands are added when the Google Cloud project exists. Region `us-central1`, zone `us-central1-a`. Each API copy requests 100m CPU and 256Mi memory, and the autoscaler runs from 2 to 3 copies at 70% CPU. The e2-medium keeps about one CPU for the node itself, so a fourth copy does not fit.
+The live site is http://34.69.235.50:30080. `scripts/run-series.sh` runs the five mixes against that address: reading, handing in, and the double tap for 5 minutes, late papers for 8 minutes, then the bell for 4 minutes. The charts from 7 December 2026 are in `docs/metrics/`.
+
+Region `us-central1`, zone `us-central1-a`. Each API copy requests 100m CPU and 256Mi memory, and the autoscaler runs from 2 to 3 copies at 70% CPU. The e2-medium keeps about one CPU for the node itself, so a fourth copy does not fit.
