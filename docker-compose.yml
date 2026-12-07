@@ -1,0 +1,30 @@
+name: exam
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: exam
+      POSTGRES_PASSWORD: exam
+      POSTGRES_DB: exam
+    ports:
+      - "5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U exam -d exam"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://exam:exam@db:5432/exam
+      TOKEN_SECRET: local-dev-secret
+      STUDENT_PASSWORD: student123
+      COACH_PASSWORD: coach123
+      SCORE_DIR: /tmp/scores
+    ports:
+      - "8081:8080"
+    depends_on:
+      db:
+        condition: service_healthy
