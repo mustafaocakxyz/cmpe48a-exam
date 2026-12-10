@@ -2,11 +2,28 @@ apiVersion: v1
 kind: Service
 metadata:
   name: exam-api
+  annotations:
+    cloud.google.com/backend-config: '{"default": "exam-live"}'
+    cloud.google.com/neg: '{"ingress": true}'
 spec:
-  type: NodePort
+  type: ClusterIP
   selector:
     app: exam-api
   ports:
     - port: 80
       targetPort: 8080
-      nodePort: 30080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: result-api
+  annotations:
+    cloud.google.com/backend-config: '{"default": "exam-live"}'
+    cloud.google.com/neg: '{"ingress": true}'
+spec:
+  type: ClusterIP
+  selector:
+    app: result-api
+  ports:
+    - port: 80
+      targetPort: 8080

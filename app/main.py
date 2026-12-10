@@ -28,6 +28,7 @@ SCORE_DIR = Path(os.environ.get("SCORE_DIR", "scores"))
 STUDENT_PASSWORD = os.environ.get("STUDENT_PASSWORD", "student123")
 COACH_PASSWORD = os.environ.get("COACH_PASSWORD", "coach123")
 LOAD_USERS = int(os.environ.get("LOAD_USERS", "200"))
+ROLE = os.environ.get("ROLE", "all")
 
 pool = ConnectionPool(
     conninfo=DATABASE_URL,
@@ -256,7 +257,19 @@ def require_owner_or_coach(attempt: dict, user: dict, student_id: int) -> None:
 
 
 app = FastAPI(title="Practice exam")
-app.mount("/static", StaticFiles(directory="app/static"), name="static")
+if ROLE in ("all", "exam"):
+    app.mount("/static", StaticFiles(directory="app/static"), name="static")
+
+
+def route(role: str, method: str, path: str):
+    """Register a path for this process. ROLE=all serves every path."""
+
+    def decorator(fn):
+        if ROLE == "all" or ROLE == role or role == "both":
+            getattr(app, method)(path)(fn)
+        return fn
+
+    return decorator
 
 
 @app.on_event("startup")
@@ -274,12 +287,12 @@ def shutdown() -> None:
     pool.close()
 
 
-@app.get("/live")
+@route("both", "get", "/live")
 def live() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.get("/health")
+@route("both", "get", "/health")
 def health() -> dict[str, str]:
     try:
         with pool.connection() as conn:
@@ -289,12 +302,12 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.get("/")
+@route("exam", "get", "/")
 def index() -> FileResponse:
     return FileResponse("app/static/index.html")
 
 
-@app.post("/login")
+@route("exam", "post", "/login")
 def login(body: LoginIn) -> dict:
     with pool.connection() as conn:
         row = conn.execute(
@@ -310,7 +323,7 @@ def login(body: LoginIn) -> dict:
     }
 
 
-@app.get("/exams")
+@route("exam", "get", "/exams")
 def list_exams(authorization: str | None = Header(default=None)) -> list[dict]:
     user = read_token(authorization)
     with pool.connection() as conn:
@@ -356,7 +369,7 @@ def list_exams(authorization: str | None = Header(default=None)) -> list[dict]:
     return exams
 
 
-@app.post("/exams/{exam_id}/start")
+@route("exam", "post", "/exams/{exam_id}/start")
 def start_exam(exam_id: int, authorization: str | None = Header(default=None)) -> dict:
     user = read_token(authorization)
     with pool.connection() as conn:
@@ -406,7 +419,7 @@ def start_exam(exam_id: int, authorization: str | None = Header(default=None)) -
     }
 
 
-@app.get("/attempts/{attempt_id}")
+@route("exam", "get", "/attempts/{attempt_id}")
 def get_attempt(attempt_id: int, authorization: str | None = Header(default=None)) -> dict:
     user = read_token(authorization)
     with pool.connection() as conn:
@@ -439,7 +452,7 @@ def get_attempt(attempt_id: int, authorization: str | None = Header(default=None
     }
 
 
-@app.put("/attempts/{attempt_id}/answers")
+@route("exam", "put", "/attempts/{attempt_id}/answers")
 def save_answers(
     attempt_id: int,
     body: AnswersIn,
@@ -476,7 +489,7 @@ def _save_answer_rows(conn, attempt_id: int, exam_id: int, answers: list[AnswerI
         )
 
 
-@app.post("/attempts/{attempt_id}/submit")
+@route("exam", "post", "/attempts/{attempt_id}/submit")
 def submit(
     attempt_id: int,
     body: AnswersIn | None = None,
@@ -545,7 +558,7 @@ def _mark_scored(attempt_id: int, result: dict) -> None:
         conn.commit()
 
 
-@app.get("/attempts/{attempt_id}/result")
+@route("result", "get", "/results/{attempt_id}")
 def result(attempt_id: int, authorization: str | None = Header(default=None)) -> dict:
     user = read_token(authorization)
     with pool.connection() as conn:
@@ -564,7 +577,7 @@ def result(attempt_id: int, authorization: str | None = Header(default=None)) ->
     return found
 
 
-@app.get("/coach/attempts")
+@route("result", "get", "/coach/attempts")
 def coach_attempts(authorization: str | None = Header(default=None)) -> list[dict]:
     user = read_token(authorization)
     if user["role"] != "coach":

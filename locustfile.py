@@ -3,12 +3,13 @@ import random
 import threading
 import time
 
-from locust import HttpUser, LoadTestShape, between, events, task
+from locust import HttpUser, between, events, task
 
-MIX = os.environ.get("EXAM_MIX", "read")
+MIX = os.environ.get("EXAM_MIX", "paper")
 PASSWORD = os.environ.get("STUDENT_PASSWORD", "student123")
 _lock = threading.Lock()
 _next_user = 0
+STARTED = time.time()
 
 
 def take_username() -> str:
@@ -19,8 +20,8 @@ def take_username() -> str:
     return f"s{number}"
 
 
-class ExamUser(HttpUser):
-    """One simulated student. EXAM_MIX picks the run: read, submit, double, late, bell."""
+class Student(HttpUser):
+    """EXAM_MIX is paper, score, handoff, onefile, or both."""
 
     wait_time = between(0.1, 0.5)
 
@@ -34,6 +35,15 @@ class ExamUser(HttpUser):
         self.token = response.json()["token"]
         self.client.headers["Authorization"] = f"Bearer {self.token}"
         self.username = username
+        self.attempt_id = None
+        if MIX == "score":
+            exams = self.client.get("/exams", name="/exams").json()
+            finished = [
+                exam["attempt"]["id"]
+                for exam in exams
+                if exam.get("attempt") and exam["attempt"]["status"] != "open"
+            ]
+            self.attempt_id = random.choice(finished) if finished else None
 
     def _paper(self):
         exams = self.client.get("/exams", name="/exams").json()
@@ -74,10 +84,7 @@ class ExamUser(HttpUser):
         started = time.perf_counter()
         status = "submitted"
         while time.perf_counter() - started < 30:
-            data = self.client.get(
-                f"/attempts/{attempt_id}/result",
-                name="/attempts/{id}/result",
-            ).json()
+            data = self.client.get(f"/results/{attempt_id}", name="/results/{id}").json()
             status = data.get("status")
             if status == "scored":
                 break
@@ -92,37 +99,40 @@ class ExamUser(HttpUser):
             context={},
         )
 
+    def _hand_in(self, double=False, late=False):
+        started, paper = self._paper()
+        self.attempt_id = started["id"]
+        if paper.get("status") != "open":
+            return
+        if late and int(self.username[1:]) % 2 == 0:
+            time.sleep(paper["duration_seconds"] + 5)
+        self._submit(started["id"], self._answers(paper), double=double)
+
     @task
     def act(self):
-        if MIX == "read" and random.random() < 0.9:
-            _, paper = self._paper()
-            if paper.get("status") == "open" and paper["questions"]:
-                question = random.choice(paper["questions"])
-                self.client.put(
-                    f"/attempts/{paper['id']}/answers",
-                    json={"answers": [{"question_id": question["id"], "choice": "A"}]},
-                    name="/attempts/{id}/answers",
-                )
+        if MIX == "score":
+            if self.attempt_id is not None:
+                self.client.get(f"/results/{self.attempt_id}", name="/results/{id}")
             return
-        started, paper = self._paper()
-        if paper.get("status") != "open":
-            self._wait_for_score(started["id"])
+        if MIX == "handoff" and time.time() - STARTED >= 60:
+            if self.attempt_id is not None:
+                self._wait_for_score(self.attempt_id)
             return
-        if MIX == "late" and int(self.username[1:]) % 2 == 0:
-            time.sleep(paper["duration_seconds"] + 5)
-        answers = self._answers(paper)
-        self._submit(started["id"], answers, double=MIX == "double")
-        self._wait_for_score(started["id"])
-
-
-if MIX == "bell":
-    class Bell(LoadTestShape):
-        """200 students for one minute, then 10 students refreshing for three minutes."""
-
-        def tick(self):
-            run = self.get_run_time()
-            if run < 60:
-                return (200, 50)
-            if run < 240:
-                return (10, 20)
-            return None
+        if MIX == "onefile":
+            self._hand_in(double=True)
+            if self.attempt_id is not None:
+                self._wait_for_score(self.attempt_id)
+            return
+        if MIX == "both" and int(self.username[1:]) % 2 == 0:
+            if self.attempt_id is None:
+                exams = self.client.get("/exams", name="/exams").json()
+                finished = [
+                    exam["attempt"]["id"]
+                    for exam in exams
+                    if exam.get("attempt") and exam["attempt"]["status"] != "open"
+                ]
+                self.attempt_id = random.choice(finished) if finished else None
+            if self.attempt_id is not None:
+                self.client.get(f"/results/{self.attempt_id}", name="/results/{id}")
+            return
+        self._hand_in(late=MIX == "paper")

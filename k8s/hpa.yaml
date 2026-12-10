@@ -7,7 +7,29 @@ spec:
     apiVersion: apps/v1
     kind: Deployment
     name: exam-api
-  minReplicas: 2
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 60
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: result-api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: result-api
+  minReplicas: 1
   maxReplicas: 3
   metrics:
     - type: Resource

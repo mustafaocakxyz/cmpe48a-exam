@@ -1,74 +1,96 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="660" viewBox="0 0 1240 660">
-  <rect width="1240" height="660" fill="#f7f6f3"/>
-  <text x="48" y="48" font-family="Georgia, serif" font-size="26" fill="#1c1917">Practice exam</text>
-  <text x="48" y="74" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#57534e">Google Cloud, us-central1-a</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="780" viewBox="0 0 1240 780">
+  <rect width="1240" height="780" fill="#f7f6f3"/>
+  <text x="48" y="46" font-family="Georgia, serif" font-size="26" fill="#1c1917">Practice exam</text>
+  <text x="48" y="70" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#57534e">Google Cloud, us-central1-a</text>
 
   <g font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#44403c">
-    <rect x="620" y="36" width="12" height="12" rx="2" fill="#dbeafe" stroke="#2563eb"/>
-    <text x="640" y="47">Kubernetes</text>
-    <rect x="750" y="36" width="12" height="12" rx="2" fill="#dcfce7" stroke="#15803d"/>
-    <text x="770" y="47">Virtual machine</text>
-    <rect x="910" y="36" width="12" height="12" rx="2" fill="#fef3c7" stroke="#b45309"/>
-    <text x="930" y="47">Pub/Sub</text>
-    <rect x="620" y="60" width="12" height="12" rx="2" fill="#ffedd5" stroke="#c2410c"/>
-    <text x="640" y="71">Cloud Function</text>
-    <rect x="770" y="60" width="12" height="12" rx="2" fill="#f3e8ff" stroke="#7e22ce"/>
-    <text x="790" y="71">Storage</text>
+    <rect x="560" y="34" width="12" height="12" rx="2" fill="#e0e7ff" stroke="#3730a3"/>
+    <text x="578" y="45">Load balancer</text>
+    <rect x="700" y="34" width="12" height="12" rx="2" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="718" y="45">Kubernetes</text>
+    <rect x="830" y="34" width="12" height="12" rx="2" fill="#dcfce7" stroke="#15803d"/>
+    <text x="848" y="45">Virtual machine</text>
+    <rect x="990" y="34" width="12" height="12" rx="2" fill="#fef3c7" stroke="#b45309"/>
+    <text x="1008" y="45">Pub/Sub</text>
+    <rect x="560" y="56" width="12" height="12" rx="2" fill="#ffedd5" stroke="#c2410c"/>
+    <text x="578" y="67">Cloud Function</text>
+    <rect x="710" y="56" width="12" height="12" rx="2" fill="#f3e8ff" stroke="#7e22ce"/>
+    <text x="728" y="67">Storage</text>
   </g>
 
-  <rect x="48" y="108" width="520" height="78" rx="14" fill="#ffffff" stroke="#a8a29e" stroke-width="1.5"/>
-  <text x="308" y="142" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1c1917">Exam site</text>
-  <text x="308" y="166" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#57534e">GitHub Pages, start and submit</text>
+  <rect x="48" y="100" width="500" height="64" rx="14" fill="#ffffff" stroke="#a8a29e" stroke-width="1.5"/>
+  <text x="298" y="128" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1c1917">Student's browser</text>
+  <text x="298" y="148" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#57534e">Opens the exam page</text>
 
-  <rect x="672" y="108" width="480" height="78" rx="14" fill="#ffffff" stroke="#a8a29e" stroke-width="1.5"/>
-  <text x="912" y="142" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1c1917">Locust on the laptop</text>
-  <text x="912" y="166" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#57534e">Sends the same calls</text>
+  <rect x="692" y="100" width="500" height="64" rx="14" fill="#ffffff" stroke="#a8a29e" stroke-width="1.5"/>
+  <text x="942" y="128" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1c1917">Locust on the laptop</text>
+  <text x="942" y="148" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#57534e">Sends the same calls</text>
 
-  <line x1="308" y1="186" x2="470" y2="236" stroke="#44403c" stroke-width="1.5"/>
-  <polygon points="462,228 478,230 468,242" fill="#44403c"/>
-  <text x="360" y="214" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#44403c">HTTP</text>
+  <line x1="298" y1="164" x2="460" y2="214" stroke="#44403c" stroke-width="1.5"/>
+  <polygon points="452,206 468,208 456,220" fill="#44403c"/>
+  <line x1="942" y1="164" x2="780" y2="214" stroke="#44403c" stroke-width="1.5"/>
+  <polygon points="772,206 788,204 784,220" fill="#44403c"/>
 
-  <line x1="912" y1="186" x2="770" y2="236" stroke="#44403c" stroke-width="1.5"/>
-  <polygon points="762,228 778,226 772,242" fill="#44403c"/>
-  <text x="820" y="214" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#44403c">HTTP</text>
+  <rect x="180" y="220" width="880" height="72" rx="14" fill="#e0e7ff" stroke="#3730a3" stroke-width="1.5"/>
+  <text x="620" y="248" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1c1917">Load balancer</text>
+  <text x="620" y="270" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#312e81">The only public entrance. /results and /coach go to the result service.</text>
 
-  <rect x="270" y="244" width="700" height="86" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
-  <text x="620" y="280" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1c1917">Kubernetes (GKE)</text>
-  <text x="620" y="304" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1e3a8a">API, 2 to 6 copies, one e2-medium</text>
+  <line x1="400" y1="292" x2="360" y2="368" stroke="#3730a3" stroke-width="1.5"/>
+  <polygon points="352,360 368,362 360,376" fill="#3730a3"/>
+  <text x="300" y="330" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#312e81">page and hand-in</text>
 
-  <line x1="430" y1="330" x2="200" y2="412" stroke="#44403c" stroke-width="1.5"/>
-  <polygon points="192,404 208,404 198,418" fill="#44403c"/>
-  <text x="250" y="372" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#44403c">transaction</text>
+  <line x1="840" y1="292" x2="880" y2="368" stroke="#3730a3" stroke-width="1.5"/>
+  <polygon points="872,360 888,362 880,376" fill="#3730a3"/>
+  <text x="860" y="330" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#312e81">/results and /coach</text>
 
-  <line x1="560" y1="330" x2="500" y2="412" stroke="#44403c" stroke-width="1.5"/>
-  <polygon points="492,404 508,402 502,418" fill="#44403c"/>
-  <text x="548" y="380" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#44403c">publishes</text>
+  <rect x="120" y="348" width="1000" height="200" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="620" y="374" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1c1917">Kubernetes</text>
 
-  <rect x="48" y="420" width="300" height="86" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
-  <text x="198" y="456" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1c1917">Virtual machine</text>
-  <text x="198" y="480" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#14532d">PostgreSQL, the attempt</text>
+  <rect x="160" y="390" width="430" height="100" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="375" y="422" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#1c1917">exam-api</text>
+  <text x="375" y="444" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e3a8a">Page, login, paper, hand-in</text>
+  <text x="375" y="466" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e3a8a">Own autoscaler, 1 to 3 copies</text>
 
-  <rect x="388" y="420" width="250" height="86" rx="14" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
-  <text x="513" y="456" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1c1917">Pub/Sub</text>
-  <text x="513" y="480" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#78350f">One message per submit</text>
+  <rect x="650" y="390" width="430" height="100" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="865" y="422" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#1c1917">result-api</text>
+  <text x="865" y="444" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e3a8a">Score page and coach table</text>
+  <text x="865" y="466" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e3a8a">Own autoscaler, 1 to 3 copies</text>
 
-  <line x1="638" y1="463" x2="676" y2="463" stroke="#44403c" stroke-width="1.5"/>
-  <polygon points="668,457 668,469 680,463" fill="#44403c"/>
-  <text x="658" y="412" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#44403c">delivers</text>
+  <text x="620" y="528" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1e3a8a">One e2-medium. About three copies fit, so a busy service adds a copy while the other stays at one.</text>
 
-  <rect x="682" y="420" width="250" height="86" rx="14" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
-  <text x="807" y="456" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1c1917">Cloud Function</text>
-  <text x="807" y="480" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#7c2d12">Scores the paper</text>
+  <line x1="330" y1="548" x2="198" y2="612" stroke="#44403c" stroke-width="1.5"/>
+  <polygon points="190,604 206,604 198,618" fill="#44403c"/>
+  <text x="220" y="590" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#44403c">transaction</text>
 
-  <line x1="932" y1="463" x2="970" y2="463" stroke="#44403c" stroke-width="1.5"/>
-  <polygon points="962,457 962,469 974,463" fill="#44403c"/>
-  <text x="952" y="412" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#44403c">writes</text>
+  <line x1="420" y1="548" x2="445" y2="612" stroke="#44403c" stroke-width="1.5"/>
+  <polygon points="437,604 453,606 447,618" fill="#44403c"/>
+  <text x="470" y="590" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#44403c">publishes</text>
 
-  <rect x="976" y="420" width="216" height="86" rx="14" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.5"/>
-  <text x="1084" y="456" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1c1917">Cloud Storage</text>
-  <text x="1084" y="480" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#581c87">One score file</text>
+  <rect x="48" y="620" width="280" height="86" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <text x="188" y="656" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1c1917">Virtual machine</text>
+  <text x="188" y="680" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#14532d">PostgreSQL, the attempt</text>
 
-  <polyline points="1084,420 1084,360 1210,360 1210,214 1000,214 1000,244" fill="none" stroke="#44403c" stroke-width="1.5"/>
-  <polygon points="994,236 1006,236 1000,250" fill="#44403c"/>
-  <text x="1105" y="204" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#44403c">reads the score</text>
+  <rect x="360" y="620" width="220" height="86" rx="14" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+  <text x="470" y="656" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1c1917">Pub/Sub</text>
+  <text x="470" y="680" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#78350f">One message per submit</text>
+
+  <line x1="580" y1="663" x2="618" y2="663" stroke="#44403c" stroke-width="1.5"/>
+  <polygon points="610,657 610,669 622,663" fill="#44403c"/>
+  <text x="600" y="648" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#44403c">delivers</text>
+
+  <rect x="624" y="620" width="230" height="86" rx="14" fill="#ffedd5" stroke="#c2410c" stroke-width="1.5"/>
+  <text x="739" y="656" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1c1917">Cloud Function</text>
+  <text x="739" y="680" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#7c2d12">Scores the paper</text>
+
+  <line x1="854" y1="663" x2="892" y2="663" stroke="#44403c" stroke-width="1.5"/>
+  <polygon points="884,657 884,669 896,663" fill="#44403c"/>
+  <text x="874" y="648" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#44403c">writes</text>
+
+  <rect x="898" y="620" width="294" height="86" rx="14" fill="#f3e8ff" stroke="#7e22ce" stroke-width="1.5"/>
+  <text x="1045" y="656" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1c1917">Cloud Storage</text>
+  <text x="1045" y="680" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#581c87">One score file</text>
+
+  <polyline points="1045,620 1045,560 1188,560 1188,440 1080,440" fill="none" stroke="#44403c" stroke-width="1.5"/>
+  <polygon points="1088,434 1088,446 1074,440" fill="#44403c"/>
+  <text x="1178" y="552" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#44403c">reads the score</text>
 </svg>

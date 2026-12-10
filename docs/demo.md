@@ -1,12 +1,92 @@
 # Demo, at most 2 minutes
 
-Record this while http://34.69.235.50:30080 still answers. Log in as `student` / `student123`. Do not use a real coaching-app password.
+Record this while http://8.232.37.108 still answers. Have these open before you press record:
 
-1. Open the site. Log in. The list shows three exams. Say that a student starts a paper, and the API is the only program serving the page.
-2. Start one exam. Pick a letter on the first question and press Bitir. The page says the answers were received and the score is still being calculated.
-3. Open the result. The score, on time or late, the chapter table, and the wrong questions come from the score file, not from the hand-in call.
-4. Show `docs/metrics/score-example.json`, or the same object in the bucket `cmpe48a-exam-scores`. One file, with a right and wrong count per chapter.
-5. Show `docs/metrics/score-wait.png`. The blue line is the API saying received. The orange line is the wait until the file exists. The orange line sits above the blue one, and in the last run it jumps with the crowd and falls when the crowd leaves.
-6. One sentence on cost: the project on its own is about $29 a month, under the $300 trial. Both clusters are on, so one of them also pays the zonal cluster fee, and the total is still under $300.
+- The site, already logged in as `student` / `student123`. Do not use a real coaching-app password.
+- A terminal in this repo.
+- Cloud Console, project `cmpe48a-exam`, already signed in.
+- `docs/metrics/score-wait.png`.
 
-Stop before two minutes. The coach login `coach` / `coach123` is optional, only if there is time to show the table of attempts.
+## 0:00 The paper
+
+**Do**
+
+Go to http://8.232.37.108. Click Başla on one exam. Click one letter on the first question. Click Bitir. Wait until the page says "Cevapların alındı." Click Sonuca bak.
+
+**Say**
+
+"This is the practice exam. I start a paper, pick an answer, and hand it in. The page says the answers were received, and the score is still being calculated. The hand-in has already returned."
+
+"The score is here now. The chapter counts and the wrong questions come from the score file."
+
+## 0:35 The terminal
+
+**Do**
+
+Go to the terminal and run:
+
+```bash
+kubectl --context gke_cmpe48a-exam_us-central1-a_exam get pods,hpa,ingress
+```
+
+Leave the output on screen.
+
+**Say**
+
+"The load balancer is the only public address. exam-api serves the page and the hand-in. result-api serves the score. Each one has its own autoscaler, from one copy to three."
+
+## 1:05 Google Cloud
+
+**Do**
+
+Go to the workload `exam-api`:
+
+https://console.cloud.google.com/kubernetes/deployment/us-central1-a/exam/default/exam-api/overview?project=cmpe48a-exam
+
+**Say**
+
+"This is the hand-in service. One zonal cluster, one e2-medium, in us-central1-a."
+
+**Do**
+
+Go to the workload `result-api`:
+
+https://console.cloud.google.com/kubernetes/deployment/us-central1-a/exam/default/result-api/overview?project=cmpe48a-exam
+
+**Say**
+
+"This is the other service, the one that reads the score. It scales on its own."
+
+**Do**
+
+Go to the function `score-attempt`:
+
+https://console.cloud.google.com/functions/details/us-central1/score-attempt?project=cmpe48a-exam
+
+**Say**
+
+"This function scores the paper. It runs when Pub/Sub delivers the hand-in. The browser never calls it."
+
+**Do**
+
+Go to the bucket, open `scores`, and click one `.json` file:
+
+https://console.cloud.google.com/storage/browser/cmpe48a-exam-scores/scores?project=cmpe48a-exam
+
+**Say**
+
+"And this is the file it wrote. The score, on time or late, and a right and wrong count for each chapter."
+
+## 1:40 The chart and the cost
+
+**Do**
+
+Go back to `docs/metrics/score-wait.png`. Point at the blue line, then the orange line.
+
+**Say**
+
+"The blue line is how long the hand-in took to be accepted. The orange line is the wait until the score file existed. The file takes longer."
+
+"Left on, this is about forty-seven dollars a month, under the three-hundred-dollar trial."
+
+Stop before two minutes.

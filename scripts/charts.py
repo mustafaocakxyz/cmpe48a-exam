@@ -13,14 +13,15 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 OUT = ROOT / "docs" / "metrics"
 TURKEY = timezone(timedelta(hours=3))
-RUNS = ("read", "submit", "double", "late", "bell")
+RUNS = ("paper", "score", "handoff", "onefile", "both")
 LABELS = {
-    "read": "Reading",
-    "submit": "Handing in",
-    "double": "Double tap",
-    "late": "Late papers",
-    "bell": "Bell, then quiet",
+    "paper": "Hand-ins",
+    "score": "Score checks",
+    "handoff": "Handoff",
+    "onefile": "One file",
+    "both": "Both doors",
 }
+SERVICE_COLOR = {"exam-api": "#1f4e79", "result-api": "#c47b2b"}
 
 
 def turkey(dt):
@@ -70,7 +71,8 @@ def style_time(ax, bounds):
             fontsize=8,
             color="#5c574e",
         )
-    ax.set_xlabel("Turkey time, 7 December 2026")
+    when = turkey(bounds[0][1]) if bounds else datetime.now(TURKEY)
+    ax.set_xlabel(f"Turkey time, {when.strftime('%-d %B %Y')}")
 
 
 def load_samples():
@@ -91,12 +93,14 @@ def load_samples():
             if not cpu.endswith("m") or not mem.endswith("Mi"):
                 continue
             pods.append((bits[0], int(cpu[:-1]), int(mem[:-2])))
-        text = row["replicas"].strip()
-        ready = int(text) if text.isdigit() else 0
+        ready_text = row["ready"].strip()
+        desired_text = row["desired"].strip()
         rows.append(
             {
                 "t": parse_utc(row["time_utc"]),
-                "ready": ready,
+                "service": row["service"],
+                "ready": int(ready_text) if ready_text.isdigit() else 0,
+                "desired": int(desired_text) if desired_text.isdigit() else 0,
                 "pods": pods,
             }
         )
@@ -122,27 +126,6 @@ def load_vm():
             )
         except ValueError:
             continue
-    return rows
-
-
-def history_rows(name):
-    path = RESULTS / f"{name}_stats_history.csv"
-    if not path.exists():
-        return []
-    rows = []
-    with path.open() as handle:
-        for row in csv.DictReader(handle):
-            if row["Name"] not in ("score-wait", "/attempts/{id}/submit"):
-                continue
-            if row["50%"] in ("", "N/A"):
-                continue
-            rows.append(
-                {
-                    "t": datetime.fromtimestamp(int(row["Timestamp"]), tz=timezone.utc),
-                    "name": row["Name"],
-                    "median": float(row["50%"]),
-                }
-            )
     return rows
 
 
@@ -178,6 +161,37 @@ def console_medians(run, needle):
     return points
 
 
+def pod_series(samples):
+    """Map pod name to (service, times, cpu values, memory values)."""
+    times = sorted({row["t"] for row in samples})
+    by_time = {}
+    for row in samples:
+        by_time.setdefault(row["t"], []).extend(
+            (pod, cpu, mem, row["service"]) for pod, cpu, mem in row["pods"]
+        )
+    names = []
+    for moment in times:
+        for pod, _, _, _ in by_time.get(moment, []):
+            if pod not in names:
+                names.append(pod)
+    series = {}
+    for name in names:
+        cpu_values = []
+        mem_values = []
+        service = "exam-api"
+        for moment in times:
+            found = next((item for item in by_time.get(moment, []) if item[0] == name), None)
+            if found is None:
+                cpu_values.append(float("nan"))
+                mem_values.append(float("nan"))
+            else:
+                service = found[3]
+                cpu_values.append(found[1])
+                mem_values.append(found[2])
+        series[name] = (service, [turkey(moment) for moment in times], cpu_values, mem_values)
+    return series
+
+
 def main():
     plt.rcParams.update(
         {
@@ -190,65 +204,58 @@ def main():
     )
     bounds = run_bounds()
     samples = load_samples()
-    times = [turkey(row["t"]) for row in samples]
-
-    names = []
-    for row in samples:
-        for name, _, _ in row["pods"]:
-            if name not in names:
-                names.append(name)
-    colors = plt.cm.tab10.colors
+    pods = pod_series(samples)
 
     fig, ax = plt.subplots(figsize=(11, 4.2))
-    for index, name in enumerate(names):
-        series = []
-        for row in samples:
-            value = next((cpu for pod, cpu, _ in row["pods"] if pod == name), None)
-            series.append(value)
-        ax.plot(times, series, color=colors[index % 10], linewidth=1.3)
-    ax.plot([], [], color="#1f4e79", linewidth=1.3, label="Each copy")
+    seen = set()
+    for name, (service, times, cpu_values, _) in pods.items():
+        label = service if service not in seen else None
+        seen.add(service)
+        ax.plot(times, cpu_values, color=SERVICE_COLOR[service], linewidth=1.3, label=label)
     ax.axhline(100, color="#1f6b4a", linestyle="--", linewidth=1, label="100m cap")
     ax.set_ylabel("CPU (millicores)")
-    ax.set_title("API CPU during the five runs")
-    ax.legend(frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.2))
+    ax.set_title("CPU of each copy")
+    ax.legend(frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.2))
     style_time(ax, bounds)
     save(fig, "gke-cpu.png")
 
     fig, ax = plt.subplots(figsize=(11, 4.2))
-    for index, name in enumerate(names):
-        series = []
-        for row in samples:
-            value = next((mem for pod, _, mem in row["pods"] if pod == name), None)
-            series.append(value)
-        ax.plot(times, series, color=colors[index % 10], linewidth=1.3)
-    ax.plot([], [], color="#1f4e79", linewidth=1.3, label="Each copy")
+    seen = set()
+    for name, (service, times, _, mem_values) in pods.items():
+        label = service if service not in seen else None
+        seen.add(service)
+        ax.plot(times, mem_values, color=SERVICE_COLOR[service], linewidth=1.3, label=label)
     ax.axhline(256, color="#1f6b4a", linestyle="--", linewidth=1, label="256Mi cap")
     ax.set_ylabel("Memory (MiB)")
-    ax.set_title("API memory during the five runs")
-    ax.legend(frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.2))
+    ax.set_title("Memory of each copy")
+    ax.legend(frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.2))
     style_time(ax, bounds)
     save(fig, "gke-memory.png")
 
     fig, ax = plt.subplots(figsize=(11, 4.2))
-    ax.step(
-        times,
-        [len(row["pods"]) for row in samples],
-        where="post",
-        color="#c47b2b",
-        linewidth=1.2,
-        label="Running",
-    )
-    ax.step(
-        times,
-        [row["ready"] for row in samples],
-        where="post",
-        color="#1f4e79",
-        linewidth=1.6,
-        label="Ready",
-    )
+    for service, color in SERVICE_COLOR.items():
+        rows = [row for row in samples if row["service"] == service]
+        times = [turkey(row["t"]) for row in rows]
+        ax.step(
+            times,
+            [row["ready"] for row in rows],
+            where="post",
+            color=color,
+            linewidth=1.6,
+            label=f"{service} ready",
+        )
+        ax.step(
+            times,
+            [row["desired"] for row in rows],
+            where="post",
+            color=color,
+            linewidth=1.1,
+            linestyle="--",
+            label=f"{service} wanted",
+        )
     ax.set_ylabel("Copies")
     ax.set_ylim(0, 4)
-    ax.set_title("API copies during the five runs")
+    ax.set_title("Copies of each service")
     ax.legend(frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.2))
     style_time(ax, bounds)
     save(fig, "gke-replicas.png")
@@ -258,7 +265,7 @@ def main():
     fig, ax = plt.subplots(figsize=(11, 4.2))
     ax.plot(vm_times, [row["cpu"] for row in vm], color="#1f6b4a", linewidth=1.6)
     ax.set_ylabel("CPU (%)")
-    ax.set_ylim(0, 20)
+    ax.set_ylim(0, 50)
     ax.set_title("Database CPU, exam-db")
     style_time(ax, bounds)
     save(fig, "vm-cpu.png")
@@ -274,7 +281,8 @@ def main():
     fig, ax = plt.subplots(figsize=(11, 4.6))
     for needle, color, label in (
         ("score-wait", "#c47b2b", "Wait for the score file"),
-        ("/attempts/{id}/submit", "#1f4e79", "API said received"),
+        ("/attempts/{id}/submit", "#1f4e79", "Hand-in accepted"),
+        ("/results/{id}", "#1f6b4a", "Score read"),
     ):
         xs = []
         ys = []
@@ -290,8 +298,8 @@ def main():
                 ys.append(median)
         ax.plot(xs, ys, color=color, linewidth=1.3, label=label)
     ax.set_ylabel("Median so far (seconds)")
-    ax.set_title("Hand-in time and score-file wait")
-    ax.legend(frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.2))
+    ax.set_title("Hand-in time, score read, and score-file wait")
+    ax.legend(frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.2))
     style_time(ax, bounds)
     save(fig, "score-wait.png")
 

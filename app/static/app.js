@@ -167,7 +167,7 @@ async function paperView(attemptId) {
 }
 
 async function resultView(attemptId) {
-  const data = await api(`/attempts/${attemptId}/result`);
+  const data = await api(`/results/${attemptId}`);
   if (data.status !== "scored") {
     app.innerHTML = `
       <section class="card">
