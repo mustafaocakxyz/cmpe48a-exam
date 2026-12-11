@@ -106,6 +106,12 @@ button:disabled {
   padding: 16px 18px;
 }
 
+.actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
 .row p, .muted {
   margin: 4px 0 0;
   color: #57534e;

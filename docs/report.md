@@ -10,6 +10,8 @@ Source and deploy files: [github.com/mustafaocakxyz/cmpe48a-exam](https://github
 
 Live site: [http://8.232.37.108](http://8.232.37.108)
 
+Demo video: [Watch](https://drive.google.com/file/d/1MAASI5yNfeZTDj3-1Luz_MHydUpd_WNw/view?usp=sharing)
+
 ## Architecture
 
 ![Practice exam on Google Cloud](exam-architecture.png)
@@ -105,7 +107,7 @@ The hand-in call and the wait for the score file are separate. The score read is
 
 Hand-ins stored 1,165 papers, and the function wrote a file for all 1,165. The 25 even-numbered students each handed in one paper, and all 25 were marked late. The odd-numbered students did not wait, and 1,137 of their papers were on time. Three more were late, because that attempt was already past the clock. This run does not read scores, so `result-api` was not part of it. Eleven calls failed, all of them a 502 while `exam-api` restarted once. The hand-in median was 4.1 seconds.
 
-Score checks stored no papers. Each user logged in and opened the exam list once, which is the only work `exam-api` did, and then read one existing score for five minutes. 1,303 of the 1,538 score reads failed. 1,300 of those failures were `502 Bad Gateway`. The median stayed at 0.17 seconds because a 502 comes back quickly. The 95th percentile was 51 seconds, which is a read that waited while a copy was restarting.
+Score checks stored no papers. Each user logged in and opened the exam list once, which is the only work `exam-api` did, and then read one existing score for five minutes. 1,303 of the 1,538 score reads failed. 1,300 of those failures were `502 Bad Gateway`. The median stayed at 0.17 seconds because a 502 comes back quickly. The 95th percentile of the score reads was 52 seconds, which is a read that waited while a copy was restarting.
 
 Handoff stored 109 papers and 109 score files, matching 110 hand-in calls with 1 failure. For the first minute `exam-api` was the busy service. After that it fell back to one quiet copy, and `result-api` took the score checks. 2,656 of the 2,836 score reads were 502s. All 178 score waits that finished found the file. The wait median was 56 seconds, because a score read inside that wait can sit until the copy is back. The hand-in median was 16 seconds.
 
@@ -113,7 +115,7 @@ One file stored 376 papers and 376 score files. Locust completed 747 hand-in cal
 
 Both doors stored 256 papers, all of them from the odd-numbered students, matching 262 hand-in calls with 6 failures. 255 of those papers had a score file. The even-numbered students only checked scores. 2,243 of 2,467 score reads were 502s, and 1,076 of 1,471 exam-list calls were 502s. Those exam-list calls are the even-numbered students retrying after a bad response. The two doors were both busy, and the failures sat on whichever service was restarting.
 
-The restarts have one cause. A copy on the 0.1 vCPU cap does not answer the liveness probe within one second. Kubernetes restarts it. The load balancer then has no healthy copy for a moment and returns 502. Sampled memory stayed under 164 MiB of the 256 MiB limit, so the restarts were from CPU. The database was not full. One sample reached 46.6% CPU, at the start of the score checks. The other 72 samples stayed under 5%, and the median was 1.5%. Memory on that machine stayed between 44% and 60%.
+The restarts have one cause. A copy on the 0.1 vCPU cap does not answer the liveness probe within one second. Kubernetes restarts it. The load balancer then has no healthy copy for a moment and returns 502. Sampled memory did not exceed 164 MiB of the 256 MiB limit, so the restarts were from CPU. The database was not full. One sample reached 46.6% CPU, at the start of the score checks. The other 72 samples stayed under 5%, and the median was 1.5%. Memory on that machine stayed between 44% and 60%.
 
 After the series the page at `http://8.232.37.108/` returned 200. Each autoscaler was on its way back toward one copy.
 
@@ -125,7 +127,7 @@ CPU of each copy. A line sits near 5 millicores while that service is idle, and 
 
 ![CPU of each copy during the load test](metrics/gke-cpu.png)
 
-Memory of each copy. Usage stays under 164 MiB of the 256 MiB allowed.
+Memory of each copy. Usage does not exceed 164 MiB of the 256 MiB allowed.
 
 ![Memory of each copy during the load test](metrics/gke-memory.png)
 
@@ -162,7 +164,7 @@ Prices are US-dollar list prices for `us-central1`, for a month of 730 hours. Th
 
 The charged lines add as $24.46 + $3.65 + $0.80 + $18.25 = $47.16. That is under a sixth of the $300 trial. The disk line uses the 30 GiB-month free allowance, so only 20 GiB of the 50 GiB is billed. The node's public address is still billed, and clients do not use it. The load balancer is the entrance, and its hourly charge is the forwarding rule. The node count does not grow.
 
-The trial on this account ends on 23 December 2026. The command line had no usage rows for this project on the day of the test. The day's rows will be filled in here when they are posted.
+The trial on this account ends on 23 December 2026. On 11 December the command line still had no usage rows for this project. The comparison with the $300 trial is the list price above.
 
 ## What the test showed
 

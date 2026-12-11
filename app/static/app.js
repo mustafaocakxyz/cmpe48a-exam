@@ -72,10 +72,15 @@ function loginView() {
   });
 }
 
-function actionLabel(attempt) {
-  if (!attempt) return "Başla";
-  if (attempt.status === "open") return "Devam et";
-  return "Sonuç";
+function examActions(exam) {
+  const attempt = exam.attempt;
+  const open = attempt && attempt.status === "open";
+  const finished = attempt && !open;
+  const result = finished
+    ? `<button type="button" class="text" data-id="${exam.id}" data-attempt="${attempt.id}" data-status="${attempt.status}">Sonuç</button>`
+    : "";
+  const label = open ? "Devam et" : "Başla";
+  return `<div class="actions">${result}<button type="button" data-id="${exam.id}" data-attempt="${open ? attempt.id : ""}" data-status="${open ? "open" : ""}">${label}</button></div>`;
 }
 
 async function listView() {
@@ -86,7 +91,7 @@ async function listView() {
         <strong>${exam.title}</strong>
         <p>${exam.question_count} soru · ${exam.duration_seconds / 60} dakika</p>
       </div>
-      <button type="button" data-id="${exam.id}" data-attempt="${exam.attempt ? exam.attempt.id : ""}" data-status="${exam.attempt ? exam.attempt.status : ""}">${actionLabel(exam.attempt)}</button>
+      ${examActions(exam)}
     </article>`).join("")}</section>`;
   app.querySelectorAll("button").forEach((button) => {
     button.addEventListener("click", () => openExam(button.dataset));
